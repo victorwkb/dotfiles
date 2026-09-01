@@ -14,6 +14,8 @@
 
   programs.nix-ld.enable = true;
 
+  environment.variables.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime";
+
   security.sudo.wheelNeedsPassword = false;
   users.mutableUsers = true;
 

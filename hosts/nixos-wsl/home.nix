@@ -13,19 +13,30 @@
 
   programs.nushell.extraEnv = ''
     $env.PATH = ($env.PATH | prepend "/run/wrappers/bin")
+    $env.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime"
   '';
 
   programs.zsh.dotDir = "${config.xdg.configHome}/zsh";
   programs.zsh.shellAliases.wsl = "wsl.exe";
   programs.zsh.initContent = ''
     export PATH="/run/wrappers/bin:$PATH"
-    _wcode="$(wslpath "$(powershell.exe -c '$env:USERPROFILE' | tr -d '\r\n')")/AppData/Local/Programs/Microsoft VS Code/bin/code"
-    [[ -f "$_wcode" ]] && code() { "$_wcode" "$@"; }
+    _sys_code="/mnt/c/Program Files/Microsoft VS Code/bin/code"
+    if [[ -f "$_sys_code" ]]; then
+      code() { "$_sys_code" "$@"; }
+    else
+      _wcode="$(wslpath "$(powershell.exe -c '$env:USERPROFILE' | tr -d '\r\n')")/AppData/Local/Programs/Microsoft VS Code/bin/code"
+      [[ -f "$_wcode" ]] && code() { "$_wcode" "$@"; }
+    fi
   '';
 
   programs.nushell.extraConfig = ''
     def --wrapped code [...args] {
-      let p = $"(wslpath (powershell.exe -c '$env:USERPROFILE' | str trim))/AppData/Local/Programs/Microsoft VS Code/bin/code"
+      let system_path = "/mnt/c/Program Files/Microsoft VS Code/bin/code"
+      let p = if ($system_path | path exists) {
+        $system_path
+      } else {
+        $"(wslpath (powershell.exe -c '$env:USERPROFILE' | str trim))/AppData/Local/Programs/Microsoft VS Code/bin/code"
+      }
       ^$p ...$args
     }
   '';
