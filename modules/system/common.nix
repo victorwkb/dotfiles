@@ -21,6 +21,9 @@
     pkgs.git
     pkgs.lazygit
     pkgs.neovim
+    pkgs.poetry
+    pkgs.python313
+    pkgs.tree-sitter
     pkgs.nodejs_22
     pkgs.pnpm
     pkgs.carapace

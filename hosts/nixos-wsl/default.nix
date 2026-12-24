@@ -10,11 +10,22 @@
     pkgs.cmake
     pkgs.clang
     pkgs.uv
+    pkgs.azure-cli
   ];
 
-  programs.nix-ld.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib
+      zlib
+      openssl
+    ];
+  };
 
   environment.variables.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime";
+  environment.variables.LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zlib}/lib";
+
+  fonts.packages = [ pkgs.sf-mono-liga-bin ];
 
   security.sudo.wheelNeedsPassword = false;
   users.mutableUsers = true;

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 {
   imports = [
     ../../modules/home/common.nix
@@ -46,6 +46,28 @@
   programs.tmux.extraConfig = ''
     bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "clip.exe"
     bind -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel "clip.exe"
+  '';
+
+  home.activation.installWindowsFonts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    _install_win_fonts() {
+      local localappdata winfonts fname winpath fontname
+      localappdata="$(powershell.exe -NoProfile -NonInteractive -c \
+        '[Environment]::GetFolderPath("LocalApplicationData")' 2>/dev/null | tr -d '\r\n')"
+      [ -z "$localappdata" ] && return 0
+      winfonts="$(wslpath "$localappdata")/Microsoft/Windows/Fonts"
+      mkdir -p "$winfonts"
+      local regkey="HKCU\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
+      for f in ${pkgs.sf-mono-liga-bin}/share/fonts/opentype/*.otf; do
+        fname="$(basename "$f")"
+        if [ ! -f "$winfonts/$fname" ]; then
+          cp "$f" "$winfonts/$fname"
+          winpath="$(wslpath -w "$winfonts/$fname")"
+          fontname="''${fname%.otf} (TrueType)"
+          reg.exe add "$regkey" /v "$fontname" /t REG_SZ /d "$winpath" /f > /dev/null 2>&1 || true
+        fi
+      done
+    }
+    _install_win_fonts || true
   '';
 
   programs.git.settings.user = {

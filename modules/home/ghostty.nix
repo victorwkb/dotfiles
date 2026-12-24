@@ -7,7 +7,7 @@
       background-opacity = 0.85;
       background-blur-radius = 20;
       font-size = 16;
-      font-family = "SFMono Nerd Font Lig";
+      font-family = "Liga SFMono Nerd Font";
       font-thicken = true;
       mouse-hide-while-typing = true;
       window-decoration = true;
