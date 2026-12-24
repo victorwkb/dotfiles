@@ -34,11 +34,6 @@ jobs:
         with:
           determinate: false
 
-      - name: Cache Nix store
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
-
       - name: Check Nix formatting
         run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
 
@@ -91,11 +86,6 @@ jobs:
         uses: DeterminateSystems/nix-installer-action@v23
         with:
           determinate: false
-
-      - name: Cache Nix store
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
 
       - name: Update flake inputs
         id: update
