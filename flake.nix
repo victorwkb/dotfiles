@@ -10,6 +10,9 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.inputs.nixpkgs.follows = "nixpkgs";
+
     # darwin-only inputs
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
@@ -37,6 +40,7 @@
       nixpkgs,
       nix-darwin,
       home-manager,
+      rex,
       nix-homebrew,
       homebrew-core,
       homebrew-cask,
@@ -56,6 +60,7 @@
             home-manager.useUserPackages = true;
             home-manager.users.victorwkb = import ./hosts/darwin/home.nix;
             home-manager.backupFileExtension = "backup";
+            home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
           }
           nix-homebrew.darwinModules.nix-homebrew
           {
@@ -91,6 +96,7 @@
             home-manager.useUserPackages = true;
             home-manager.users.vicwkb = import ./hosts/nixos-wsl/home.nix;
             home-manager.backupFileExtension = "backup";
+            home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
           }
         ];
       };
