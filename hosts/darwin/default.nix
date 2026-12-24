@@ -27,6 +27,7 @@
       "aerospace"
       "jordanbaird-ice"
       "font-sf-mono"
+      "rex-app"
     ];
     masApps = { };
     taps = builtins.attrNames config.nix-homebrew.taps ++ [ "nikitabobko/tap" ];
