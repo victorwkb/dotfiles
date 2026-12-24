@@ -1,9 +1,14 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [ ../../modules/system/common.nix ];
 
   environment.systemPackages = [
-    pkgs.awscli
+    pkgs.awscli2
     pkgs.google-cloud-sdk
     pkgs.ghostty-bin
   ];
@@ -24,7 +29,7 @@
       "font-sf-mono"
     ];
     masApps = { };
-    taps = [ "nikitabobko/tap" ];
+    taps = builtins.attrNames config.nix-homebrew.taps ++ [ "nikitabobko/tap" ];
     onActivation.cleanup = "uninstall";
     onActivation.autoUpdate = true;
     onActivation.upgrade = true;
