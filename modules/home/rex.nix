@@ -4,7 +4,11 @@ let
   theme = "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/ghostty/themes/Catppuccin Macchiato";
 in
 {
-  home.file.".config/rex/init.lua".source = ../../.config/rex/init.lua;
+  programs.rex = {
+    enable = true;
+    package = null;
+    config = ../../.config/rex/init.lua;
+  };
 
   targets.darwin.defaults."com.superlogical.rex" = {
     "Workspace.terminalStartupCommand" = "zsh --login -c \"exec nu\"";

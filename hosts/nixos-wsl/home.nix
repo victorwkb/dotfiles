@@ -3,6 +3,7 @@
   imports = [
     ../../modules/home/common.nix
     ../../modules/home/ghostty.nix
+    ../../modules/home/rex-server.nix
   ];
 
   home.username = "vicwkb";
