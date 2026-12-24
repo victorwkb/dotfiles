@@ -48,6 +48,10 @@ jobs:
       - name: Check workflows
         run: nix run --inputs-from . nixpkgs#actionlint
 
+      - name: Update flake inputs
+        if: github.event_name == 'schedule' || inputs.update_inputs
+        run: nix flake update
+
       - name: Check flake
         run: nix flake check --option abort-on-warn true --show-trace
 
