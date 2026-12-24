@@ -27,9 +27,8 @@
 
   initContent = ''
     export BAT_THEME="Catppuccin Macchiato"
-    export VIM="nvim"
     export XDG_CONFIG_HOME="$HOME/.config"
-    export GIT_EDITOR="$VIM"
+    export GIT_EDITOR="nvim"
     export DOTFILES="$HOME/dotfiles"
 
     # Starship and zoxide init
