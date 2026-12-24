@@ -150,7 +150,7 @@ jobs:
             echo '```'
             echo "</details>"
           } > comment.md
-          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < comment.md
 
       - name: Comment closure diff
         if: github.event_name == 'pull_request' && steps.base-build.outcome == 'success'
