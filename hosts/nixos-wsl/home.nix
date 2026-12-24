@@ -11,6 +11,7 @@
 
   home.sessionPath = [ "/run/wrappers/bin" ];
 
+  programs.nushell.loadSessionVariables = false;
   programs.nushell.extraEnv = ''
     $env.PATH = ($env.PATH | prepend "/run/wrappers/bin")
   '';
