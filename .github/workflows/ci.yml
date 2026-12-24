@@ -5,36 +5,156 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "0 20 * * 0"
   workflow_dispatch:
+    inputs:
+      update_inputs:
+        description: Build against freshly updated flake inputs
+        type: boolean
+        default: false
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  check-darwin:
-    name: nix flake check (darwin)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v4
-
-      - name: Check flake
-        run: nix flake check --show-trace
-
-  check-nixos-wsl:
-    name: nix flake check (nixos-wsl)
+  lint:
+    name: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      - uses: actions/checkout@v7
 
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v4
+        uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+
+      - name: Cache Nix store
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+
+      - name: Check Nix formatting
+        run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
+
+      - name: Check shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 nix run --inputs-from . nixpkgs#shellcheck --
+
+      - name: Check workflows
+        run: nix run --inputs-from . nixpkgs#actionlint
 
       - name: Check flake
-        run: nix flake check --show-trace
+        run: nix flake check --option abort-on-warn true --show-trace
+
+      - name: Evaluate darwin
+        run: nix eval --raw --option abort-on-warn true --show-trace .#darwinConfigurations.macos.system.drvPath
+
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: darwin
+            os: macos-latest
+            attr: darwinConfigurations.macos.system
+            extra: ""
+          - name: nixos-wsl
+            os: ubuntu-latest
+            attr: nixosConfigurations.nixos.config.system.build.toplevel
+            extra: nixosConfigurations.nixos-bootstrap.config.system.build.toplevel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+
+      - name: Cache Nix store
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+        with:
+          use-flakehub: false
+
+      - name: Update flake inputs
+        id: update
+        if: github.event_name == 'schedule' || inputs.update_inputs
+        run: |
+          nix flake update 2>&1 | tee update.txt
+          {
+            echo "### Updated inputs (${{ matrix.name }})"
+            echo '```'
+            cat update.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build system
+        run: nix build ".#${{ matrix.attr }}" --option abort-on-warn true --out-link result-new --print-build-logs --show-trace
+
+      - name: Build extra system
+        if: matrix.extra != ''
+        run: nix build ".#${{ matrix.extra }}" --option abort-on-warn true --no-link --print-build-logs --show-trace
+
+      - name: Pick base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+            echo "label=base branch" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.update.outcome }}" = success ]; then
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            echo "label=current lock" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build base system
+        id: base-build
+        if: steps.base.outputs.rev != ''
+        continue-on-error: true
+        run: nix build "git+file://$PWD?rev=${{ steps.base.outputs.rev }}#${{ matrix.attr }}" --out-link result-old
+
+      - name: Diff closures
+        if: steps.base-build.outcome == 'success'
+        run: |
+          nix run --inputs-from . nixpkgs#nvd -- --color never diff result-old result-new > nvd.txt
+          {
+            echo "### ${{ matrix.name }} vs ${{ steps.base.outputs.label }}"
+            echo
+            tail -n 1 nvd.txt
+            echo
+            echo "Packages you install directly:"
+            echo '```'
+            grep -E '^\[[A-Z]\*\]' nvd.txt || echo "no changes"
+            echo '```'
+            echo
+            echo "<details><summary>Full closure diff</summary>"
+            echo
+            echo '```'
+            head -c 60000 nvd.txt
+            echo '```'
+            echo "</details>"
+          } > comment.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment closure diff
+        if: github.event_name == 'pull_request' && steps.base-build.outcome == 'success'
+        uses: marocchino/sticky-pull-request-comment@v4
+        with:
+          header: closure-diff-${{ matrix.name }}
+          path: comment.md
