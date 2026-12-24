@@ -25,7 +25,6 @@
     ];
   };
 
-  environment.variables.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime";
   environment.variables.LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zlib}/lib";
 
   fonts.packages = [ pkgs.sf-mono-liga-bin ];

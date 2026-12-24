@@ -20,7 +20,6 @@
   programs.nushell.loadSessionVariables = false;
   programs.nushell.extraEnv = ''
     $env.PATH = ($env.PATH | prepend "/run/wrappers/bin")
-    $env.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime"
   '';
 
   programs.zsh.dotDir = "${config.xdg.configHome}/zsh";
@@ -56,6 +55,7 @@
   home.activation.installWindowsFonts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     _install_win_fonts() {
       local localappdata winfonts fname winpath fontname
+      local PATH="$PATH:/bin:/usr/bin:/mnt/c/Windows/System32:/mnt/c/Windows/System32/WindowsPowerShell/v1.0"
       localappdata="$(powershell.exe -NoProfile -NonInteractive -c \
         '[Environment]::GetFolderPath("LocalApplicationData")' 2>/dev/null | tr -d '\r\n')"
       [ -z "$localappdata" ] && return 0
