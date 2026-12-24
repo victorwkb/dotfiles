@@ -3,6 +3,7 @@
   imports = [
     ../../modules/home/common.nix
     ../../modules/home/ghostty.nix
+    ../../modules/home/rex-server.nix
   ];
 
   home.username = "vicwkb";
@@ -11,6 +12,7 @@
 
   home.sessionPath = [ "/run/wrappers/bin" ];
 
+  programs.nushell.loadSessionVariables = false;
   programs.nushell.extraEnv = ''
     $env.PATH = ($env.PATH | prepend "/run/wrappers/bin")
     $env.VIMRUNTIME = "${pkgs.neovim}/share/nvim/runtime"

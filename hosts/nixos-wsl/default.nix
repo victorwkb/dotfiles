@@ -24,6 +24,7 @@
     group = "vicwkb";
     extraGroups = [ "wheel" ];
     initialPassword = "nixos";
+    linger = true;
     shell = pkgs.zsh;
   };
   users.groups.vicwkb = { };
