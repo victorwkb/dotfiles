@@ -11,6 +11,9 @@
     pkgs.clang
     pkgs.uv
     pkgs.azure-cli
+    pkgs.poetry
+    pkgs.python313
+    pkgs.tree-sitter
   ];
 
   programs.nix-ld = {
