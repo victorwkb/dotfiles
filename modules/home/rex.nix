@@ -14,6 +14,7 @@ in
     "Workspace.terminalStartupCommand" = "zsh --login -c \"exec nu\"";
     "Workspace.appearance" = "dark";
     "rex.client.remoteControl" = true;
+    "rex.server.tailnet-outbound" = true;
   };
 
   home.activation.rexTerminfo = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
