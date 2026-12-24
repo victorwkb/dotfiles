@@ -55,7 +55,7 @@ jobs:
 
   build:
     name: build (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.name == 'darwin' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 90
     permissions:
       contents: read
@@ -63,15 +63,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: darwin
-            os: macos-latest
-            attr: darwinConfigurations.macos.system
-            extra: ""
-          - name: nixos-wsl
-            os: ubuntu-latest
-            attr: nixosConfigurations.nixos.config.system.build.toplevel
-            extra: nixosConfigurations.nixos-bootstrap.config.system.build.toplevel
+        name: [darwin, nixos-wsl]
+        exclude:
+          - name: ${{ github.event_name == 'push' && 'darwin' || '' }}
+    env:
+      ATTR: ${{ matrix.name == 'darwin' && 'darwinConfigurations.macos.system' || 'nixosConfigurations.nixos.config.system.build.toplevel' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -100,11 +96,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build system
-        run: nix build ".#${{ matrix.attr }}" --option abort-on-warn true --out-link result-new --print-build-logs --show-trace
+        run: nix build ".#$ATTR" --option abort-on-warn true --out-link result-new --print-build-logs --show-trace
 
-      - name: Build extra system
-        if: matrix.extra != ''
-        run: nix build ".#${{ matrix.extra }}" --option abort-on-warn true --no-link --print-build-logs --show-trace
+      - name: Build bootstrap system
+        if: matrix.name == 'nixos-wsl'
+        run: nix build .#nixosConfigurations.nixos-bootstrap.config.system.build.toplevel --option abort-on-warn true --no-link --print-build-logs --show-trace
 
       - name: Pick base revision
         id: base
@@ -121,7 +117,7 @@ jobs:
         id: base-build
         if: steps.base.outputs.rev != ''
         continue-on-error: true
-        run: nix build "git+file://$PWD?rev=${{ steps.base.outputs.rev }}#${{ matrix.attr }}" --out-link result-old
+        run: nix build "git+file://$PWD?rev=${{ steps.base.outputs.rev }}#$ATTR" --out-link result-old
 
       - name: Diff closures
         if: steps.base-build.outcome == 'success'
