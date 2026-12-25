@@ -50,16 +50,16 @@ in
     onActivation.upgrade = true;
   };
 
-  system.activationScripts.homebrew.text = lib.mkOrder 750 ''
-    for dir in ${lib.escapeShellArgs (map tapDir unpinnedTaps)}; do
-      if [ -d "$dir/.git" ]; then
-        echo >&2 "updating $dir..."
+  system.activationScripts.homebrew.text = lib.mkOrder 750 (
+    lib.concatMapStrings (tap: ''
+      if [ -d ${lib.escapeShellArg "${tapDir tap}/.git"} ]; then
+        echo >&2 ${lib.escapeShellArg "updating ${tap}..."}
         sudo --user=${lib.escapeShellArg config.homebrew.user} --set-home \
-          ${lib.getExe pkgs.git} -C "$dir" pull --quiet --ff-only \
-          || echo >&2 "warning: could not update $dir"
+          ${lib.getExe pkgs.git} -C ${lib.escapeShellArg (tapDir tap)} pull --quiet --ff-only \
+          || echo >&2 ${lib.escapeShellArg "warning: could not update ${tap}"}
       fi
-    done
-  '';
+    '') unpinnedTaps
+  );
 
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = 5;
