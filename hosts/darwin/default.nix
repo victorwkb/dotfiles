@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -32,9 +33,14 @@
     masApps = { };
     taps = builtins.attrNames config.nix-homebrew.taps ++ [ "nikitabobko/tap" ];
     onActivation.cleanup = "uninstall";
-    onActivation.autoUpdate = true;
     onActivation.upgrade = true;
   };
+
+  system.activationScripts.homebrew.text = lib.mkOrder 750 ''
+    sudo --user=victorwkb --set-home ${lib.getExe pkgs.git} \
+      -C /opt/homebrew/Library/Taps/nikitabobko/homebrew-tap pull --quiet --ff-only \
+      || echo >&2 "warning: could not update nikitabobko/tap"
+  '';
 
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = 5;

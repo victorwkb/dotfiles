@@ -53,6 +53,11 @@ jobs:
       - name: Evaluate darwin
         run: nix eval --raw --option abort-on-warn true --show-trace .#darwinConfigurations.macos.system.drvPath
 
+      - name: Check darwin activation script
+        run: |
+          nix eval --raw --option abort-on-warn true .#darwinConfigurations.macos.config.system.activationScripts.script.text > "$RUNNER_TEMP/activate"
+          nix run --inputs-from . nixpkgs#shellcheck -- --exclude=SC2016,SC1112 "$RUNNER_TEMP/activate"
+
   build:
     name: build (${{ matrix.name }})
     runs-on: ${{ matrix.name == 'darwin' && 'macos-latest' || 'ubuntu-latest' }}
