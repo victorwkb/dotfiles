@@ -13,6 +13,13 @@ in
   targets.darwin.defaults."com.superlogical.rex" = {
     "Workspace.terminalStartupCommand" = "zsh --login -c \"exec nu\"";
     "Workspace.appearance" = "dark";
+    "Workspace.terminalFontName" = "SF Mono";
+    "Workspace.terminalFontPointSize" = 16.0;
+    "Workspace.terminalPaddingX" = 10.0;
+    "Workspace.terminalPaddingY" = 10.0;
+    "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
+    "Workspace.windowTransparencyPercent" = 15.0;
+    "Workspace.windowBlurPercent" = 20.0;
     "rex.client.remoteControl" = true;
     "rex.server.tailnet-outbound" = true;
   };
