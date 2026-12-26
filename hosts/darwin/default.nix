@@ -5,20 +5,6 @@
   inputs,
   ...
 }:
-let
-  tapDir =
-    tap:
-    let
-      parts = lib.splitString "/" tap;
-      repo = lib.elemAt parts 1;
-    in
-    "${config.homebrew.prefix}/Library/Taps/${lib.head parts}/${
-      if lib.hasPrefix "homebrew-" repo then repo else "homebrew-${repo}"
-    }";
-  unpinnedTaps = lib.subtractLists (builtins.attrNames config.nix-homebrew.taps) (
-    map (tap: tap.name) config.homebrew.taps
-  );
-in
 {
   imports = [ ../../modules/system/common.nix ];
 
@@ -50,16 +36,11 @@ in
     onActivation.upgrade = true;
   };
 
-  system.activationScripts.homebrew.text = lib.mkOrder 750 (
-    lib.concatMapStrings (tap: ''
-      if [ -d ${lib.escapeShellArg "${tapDir tap}/.git"} ]; then
-        echo >&2 ${lib.escapeShellArg "updating ${tap}..."}
-        sudo --user=${lib.escapeShellArg config.homebrew.user} --set-home \
-          ${lib.getExe pkgs.git} -C ${lib.escapeShellArg (tapDir tap)} pull --quiet --ff-only \
-          || echo >&2 ${lib.escapeShellArg "warning: could not update ${tap}"}
-      fi
-    '') unpinnedTaps
-  );
+  system.activationScripts.homebrew.text = lib.mkOrder 750 ''
+    sudo --user=victorwkb --set-home ${lib.getExe pkgs.git} \
+      -C /opt/homebrew/Library/Taps/nikitabobko/homebrew-tap pull --quiet --ff-only \
+      || echo >&2 "warning: could not update nikitabobko/tap"
+  '';
 
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = 5;
