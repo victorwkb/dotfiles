@@ -23,6 +23,7 @@ in
     "Workspace.terminalStartupCommand" = "zsh --login -c \"exec nu\"";
     "Workspace.appearance" = "dark";
     "rex.client.remoteControl" = true;
+    "rex.developer-mode-enabled" = true;
     "rex.server.tailnet-outbound" = true;
   };
 
