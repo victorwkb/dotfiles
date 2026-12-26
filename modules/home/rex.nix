@@ -1,9 +1,18 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   rex = "/opt/homebrew/bin/rex";
   theme = "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/ghostty/themes/Catppuccin Macchiato";
 in
 {
+  home.sessionPath = lib.mkBefore [
+    "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+  ];
+
   programs.rex = {
     enable = true;
     package = null;
