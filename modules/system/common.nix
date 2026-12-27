@@ -7,6 +7,11 @@
   ];
   programs.zsh.enable = true;
 
+  environment.variables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+  };
+
   environment.systemPackages = [
     pkgs.bat
     pkgs.eza
