@@ -9,6 +9,8 @@ let
   theme = "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/ghostty/themes/Catppuccin Macchiato";
 in
 {
+  imports = [ ./rex-plugins.nix ];
+
   home.sessionPath = lib.mkBefore [
     "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
   ];
@@ -16,7 +18,7 @@ in
   programs.rex = {
     enable = true;
     package = null;
-    config = ../../.config/rex/init.lua;
+    config = builtins.readFile ../../.config/rex/init.lua;
   };
 
   targets.darwin.defaults."com.superlogical.rex" = {
