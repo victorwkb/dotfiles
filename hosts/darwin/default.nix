@@ -42,13 +42,6 @@
       || echo >&2 "warning: could not update nikitabobko/tap"
   '';
 
-  system.activationScripts.postActivation.text = ''
-    mkdir -p "/Library/Application Support/ClaudeCode"
-    ln -sfn ${
-      import ../../modules/system/claude-code.nix { inherit lib pkgs; }
-    } "/Library/Application Support/ClaudeCode/managed-settings.json"
-  '';
-
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   system.stateVersion = 5;
 

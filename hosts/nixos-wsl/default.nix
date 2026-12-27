@@ -1,9 +1,4 @@
-{
-  lib,
-  pkgs,
-  inputs,
-  ...
-}:
+{ pkgs, inputs, ... }:
 {
   imports = [ ../../modules/system/common.nix ];
 
@@ -18,10 +13,6 @@
   ];
 
   programs.nix-ld.enable = true;
-
-  environment.etc."claude-code/managed-settings.json".source =
-    import ../../modules/system/claude-code.nix
-      { inherit lib pkgs; };
 
   security.sudo.wheelNeedsPassword = false;
   users.mutableUsers = true;
