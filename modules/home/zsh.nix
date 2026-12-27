@@ -31,9 +31,6 @@
     export GIT_EDITOR="nvim"
     export DOTFILES="$HOME/dotfiles"
 
-    # Starship and zoxide init
-    eval "$(starship init zsh)"
-    eval "$(zoxide init zsh)"
     source <(fzf --zsh)
   '';
 }

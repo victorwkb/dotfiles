@@ -213,6 +213,55 @@
         "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
       }
     },
+    "rex-fzf-url": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795384383,
+        "narHash": "sha256-6rIdPJhvnAns7oACnjwajXIOgyQizSe/od32DYQfaRs=",
+        "owner": "devert",
+        "repo": "rex-fzf-url",
+        "rev": "a410d1f9f492f106f8ab0e392346427352cc0d1c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "devert",
+        "repo": "rex-fzf-url",
+        "type": "github"
+      }
+    },
+    "rexdiff": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798280718,
+        "narHash": "sha256-Kn5oVlrexzaE5gJ3j1J/07iILmRw1+6hXeyWrSQqe48=",
+        "owner": "rednafi",
+        "repo": "rexdiff",
+        "rev": "b02f50e694f09fd9b6c6cca137313b0fa741f9ad",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rednafi",
+        "ref": "v0.8.0",
+        "repo": "rexdiff",
+        "type": "github"
+      }
+    },
+    "rexessions": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794305114,
+        "narHash": "sha256-Ah0PclrAIoNniGfHZYKmpTYILv7YV/9HoiglmrHOqe0=",
+        "owner": "omerxx",
+        "repo": "rexessions",
+        "rev": "204500b4af38b8087c0c66fd1a519c90cbd9a4a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "omerxx",
+        "repo": "rexessions",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "claude-code": "claude-code",
@@ -224,6 +273,9 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_2",
         "rex": "rex",
+        "rex-fzf-url": "rex-fzf-url",
+        "rexdiff": "rexdiff",
+        "rexessions": "rexessions",
         "sf-mono-liga-src": "sf-mono-liga-src"
       }
     },

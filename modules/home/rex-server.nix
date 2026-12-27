@@ -1,7 +1,9 @@
 { config, lib, ... }:
 {
+  imports = [ ./rex-plugins.nix ];
+
   programs.rex = {
-    config = ../../.config/rex/init.lua;
+    config = builtins.readFile ../../.config/rex/init.lua;
     sshGuard = false;
   };
 

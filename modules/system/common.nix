@@ -1,11 +1,18 @@
 { pkgs, ... }:
 {
+  imports = [ ./claude-code.nix ];
+
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
   programs.zsh.enable = true;
+
+  environment.variables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+  };
 
   environment.systemPackages = [
     pkgs.bat

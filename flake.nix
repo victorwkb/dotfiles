@@ -28,6 +28,18 @@
       flake = false;
     };
     claude-code.url = "github:sadjow/claude-code-nix";
+    rex-fzf-url = {
+      url = "github:devert/rex-fzf-url";
+      flake = false;
+    };
+    rexessions = {
+      url = "github:omerxx/rexessions";
+      flake = false;
+    };
+    rexdiff = {
+      url = "github:rednafi/rexdiff/v0.8.0";
+      flake = false;
+    };
 
     # nixos-wsl inputs
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
@@ -46,6 +58,9 @@
       homebrew-cask,
       sf-mono-liga-src,
       claude-code,
+      rex-fzf-url,
+      rexessions,
+      rexdiff,
       nixos-wsl,
     }:
     {
@@ -59,6 +74,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.victorwkb = import ./hosts/darwin/home.nix;
+            home-manager.extraSpecialArgs = { inherit inputs; };
             home-manager.backupFileExtension = "backup";
             home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
           }
@@ -95,6 +111,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.vicwkb = import ./hosts/nixos-wsl/home.nix;
+            home-manager.extraSpecialArgs = { inherit inputs; };
             home-manager.backupFileExtension = "backup";
             home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
           }

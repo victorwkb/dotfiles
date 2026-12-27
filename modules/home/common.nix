@@ -9,6 +9,8 @@ let
   inherit (config.lib.file) mkOutOfStoreSymlink;
 in
 {
+  imports = [ ./atuin.nix ];
+
   xdg.enable = true;
 
   home.file = {
